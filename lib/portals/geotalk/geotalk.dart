@@ -12,9 +12,15 @@ import 'package:geochat_app/portals/geotalk/pages/mines.dart';
 import 'package:geochat_app/portals/geotalk/pages/mines/portal_market.dart';
 import 'package:geochat_app/portals/geotalk/workbench.dart';
 
+import 'pages/downtown_preview.dart';
+import 'pages/geogroup_preview.dart';
 import 'styles/grey-styles.dart';
 
 class GeotalkPortal {
+  GeotalkPortal({this.downtownPreview, this.geoGroupPreview});
+
+  final DowntownPreview? downtownPreview;
+  final GeoGroupPreview? geoGroupPreview;
   Portal buildPortal(IServiceProvider site) {
     return Portal(
       id: 'geotalk',
@@ -99,6 +105,7 @@ class GeotalkPortal {
           url: '/messages',
           buildPage: (PageContext pageContext) => MessagesPage(
             context: pageContext,
+            geoGroupPreview: geoGroupPreview,
           ),
         ),
         LogicPage(
@@ -115,6 +122,7 @@ class GeotalkPortal {
           url: '/discoveries',
           buildPage: (PageContext pageContext) => DiscoveriesPage(
             context: pageContext,
+            downtownPreview: downtownPreview,
           ),
         ),
         LogicPage(
