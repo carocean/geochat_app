@@ -20,6 +20,7 @@ class GeotalkPartViewDelegate implements IDisposable {
   late List<GeoBottomNavigationBarItem> _bottoms;
 
   GeotalkPartView get current => _views[_current];
+  int get currentIndex => _current;
 
   GeotalkPartViewDelegate({required this.pageController}) {
     _current = pageController.initialPage;
