@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:framework/core_lib/_page_context.dart';
+import 'package:framework/core_lib/_principal.dart';
 import 'package:geochat_app/portals/geotalk/parts/bottom_navigation_bar.dart';
 import 'package:geochat_app/portals/geotalk/parts/geotalk_part_view.dart';
+
+import 'integrations/summon_preview.dart';
 
 class GeotalkWorkBench extends StatefulWidget {
   final PageContext context;
@@ -110,16 +113,36 @@ class _GeotalkWorkBenchState extends State<GeotalkWorkBench> {
   Widget build(BuildContext context) {
     _partViewDelegate.build(context: context, buildPartViews: buildPartViews);
     var appBar = _partViewDelegate.current.appBar;
+    final host = widget.context.site.getService(summonPreviewService);
+    final pages = Container(
+      constraints: const BoxConstraints.expand(),
+      child: PageView(
+        physics: const NeverScrollableScrollPhysics(), //禁止页面左右滑动切换
+        controller: _partViewDelegate.pageController,
+        children: _partViewDelegate.displays,
+      ),
+    );
     return Scaffold(
       appBar: appBar,
-      body: Container(
-        constraints: const BoxConstraints.expand(),
-        child: PageView(
-          physics: const NeverScrollableScrollPhysics(), //禁止页面左右滑动切换
-          controller: _partViewDelegate.pageController,
-          children: _partViewDelegate.displays,
-        ),
-      ),
+      body: host is SummonPreviewHost
+          ? Column(children: [
+              Expanded(child: pages),
+              if (_partViewDelegate.currentIndex == 0)
+                SummonPreviewSlot(
+                  host: host,
+                  owner: () {
+                    final principal =
+                        widget.context.site.getService('@.principal');
+                    return principal is IPrincipal ? principal.openId : '';
+                  },
+                  scene: () {
+                    final dynamic scene =
+                        widget.context.site.getService('@.scene.current');
+                    return scene?.name as String? ?? '';
+                  },
+                ),
+            ])
+          : pages,
       bottomNavigationBar: GeoBottomNavigationBar(
         selectBottomNavigationBarItem: (index) {
           if (mounted) {

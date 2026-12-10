@@ -9,11 +9,15 @@ import 'package:intl/intl.dart';
 
 import '../../../widgets/message_session.dart';
 import '../../../widgets/timer_util.dart';
+import 'geogroup_preview.dart';
 
 class MessagesPage extends StatefulWidget {
   final PageContext context;
 
-  const MessagesPage({Key? key, required this.context}) : super(key: key);
+  final GeoGroupPreview? geoGroupPreview;
+
+  const MessagesPage({Key? key, required this.context, this.geoGroupPreview})
+      : super(key: key);
 
   @override
   State<MessagesPage> createState() => _MessagesPageState();
@@ -211,6 +215,19 @@ class _MessagesPageState extends State<MessagesPage>
       ),
       child: Column(
         children: [
+          if (widget.geoGroupPreview != null)
+            ListTile(
+              key: const ValueKey('geogroup-preview'),
+              leading: const Icon(Icons.groups_outlined),
+              title: const Text('地理群聊预览'),
+              subtitle: const Text('附近动态与群内消息'),
+              onTap: () => Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      GeoGroupPreviewPage(preview: widget.geoGroupPreview!),
+                ),
+              ),
+            ),
           _renderMessageSessionView(
             MessageSession(
               title: '福田火车站',

@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:framework/framework.dart';
 
+import 'downtown_preview.dart';
+
 class DiscoveriesPage extends StatefulWidget {
   final PageContext context;
 
-  const DiscoveriesPage({Key? key, required this.context}) : super(key: key);
+  final DowntownPreview? downtownPreview;
+
+  const DiscoveriesPage({Key? key, required this.context, this.downtownPreview})
+      : super(key: key);
 
   @override
   State<DiscoveriesPage> createState() => _DiscoveriesPageState();
@@ -44,6 +49,14 @@ class _DiscoveriesPageState extends State<DiscoveriesPage>
               items: [
                 SimpleCardViewItem(
                   title: '街市',
+                  onTap: widget.downtownPreview == null
+                      ? null
+                      : () => Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) => DowntownFeedPage(
+                                  preview: widget.downtownPreview!),
+                            ),
+                          ),
                   icon: const Icon(
                     IconData(
                       0xe623,

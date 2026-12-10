@@ -1,0 +1,47 @@
+{
+  "schema": "geochat.summon-preview.v1",
+  "owner": "lab-owner",
+  "scene": "geotalk",
+  "session": "sample-note",
+  "generation": 1,
+  "program": {
+    "authorityGranted": false,
+    "declaration": {
+      "fields": [
+        {
+          "id": "title",
+          "label": "标题",
+          "maxLength": 160,
+          "required": true,
+          "type": "text"
+        },
+        {
+          "id": "body",
+          "label": "内容",
+          "maxLength": 1600,
+          "required": false,
+          "type": "multiline"
+        }
+      ],
+      "save": {
+        "primitive": "local-draft.save"
+      },
+      "schema": "temporary-interaction.v1",
+      "title": "读书心得 📝"
+    },
+    "parentDigest": null,
+    "programDigest": "sha256:fac11e233f3a0ac832ff13f16dd9b397fe5cbea2446a33a26eb3456f1e8a9d2f",
+    "revision": 1,
+    "schema": "compiled-interaction.v1",
+    "semanticsVerified": false
+  },
+  "draft": {
+    "programDigest": "sha256:fac11e233f3a0ac832ff13f16dd9b397fe5cbea2446a33a26eb3456f1e8a9d2f",
+    "revision": 0,
+    "schema": "interaction-draft.v1",
+    "values": {
+      "body": null,
+      "title": null
+    }
+  }
+}
