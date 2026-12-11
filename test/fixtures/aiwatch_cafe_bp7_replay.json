@@ -1,0 +1,32 @@
+{
+  "source_commit": "ef77e3ebff83970296f8b7892bbbf80449c13d8d",
+  "captures": {
+    "avatar": null,
+    "empty_read": null,
+    "first_read": {
+      "producer": "aiwatch-fixture",
+      "schema": "geo.aiwatch.cafe.read.v1",
+      "venue": "fixture-aiwatch-cafe",
+      "session": "fixture-session-aiwatch-bp7",
+      "sequence": 1,
+      "lines": [
+        "桂花拿铁好了。"
+      ]
+    },
+    "second_read": {
+      "producer": "aiwatch-fixture",
+      "schema": "geo.aiwatch.cafe.read.v1",
+      "venue": "fixture-aiwatch-cafe",
+      "session": "fixture-session-aiwatch-bp7",
+      "sequence": 2,
+      "lines": [
+        "桂花拿铁好了。",
+        "窗边有空位。"
+      ]
+    },
+    "composer": null,
+    "local_send": null,
+    "reopened_with_sent_history": null,
+    "left": null
+  }
+}
