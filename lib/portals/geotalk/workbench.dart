@@ -5,6 +5,7 @@ import 'package:framework/core_lib/_principal.dart';
 import 'package:geochat_app/portals/geotalk/parts/bottom_navigation_bar.dart';
 import 'package:geochat_app/portals/geotalk/parts/geotalk_part_view.dart';
 
+import 'integrations/aiwatch_cafe_preview.dart';
 import 'integrations/summon_preview.dart';
 
 class GeotalkWorkBench extends StatefulWidget {
@@ -114,6 +115,7 @@ class _GeotalkWorkBenchState extends State<GeotalkWorkBench> {
     _partViewDelegate.build(context: context, buildPartViews: buildPartViews);
     var appBar = _partViewDelegate.current.appBar;
     final host = widget.context.site.getService(summonPreviewService);
+    final cafe = widget.context.site.getService(aiWatchCafePreviewService);
     final pages = Container(
       constraints: const BoxConstraints.expand(),
       child: PageView(
@@ -124,10 +126,11 @@ class _GeotalkWorkBenchState extends State<GeotalkWorkBench> {
     );
     return Scaffold(
       appBar: appBar,
-      body: host is SummonPreviewHost
+      body: host is SummonPreviewHost || cafe is AiWatchCafeHost
           ? Column(children: [
               Expanded(child: pages),
-              if (_partViewDelegate.currentIndex == 0)
+              if (_partViewDelegate.currentIndex == 0 &&
+                  host is SummonPreviewHost)
                 SummonPreviewSlot(
                   host: host,
                   owner: () {
@@ -140,6 +143,13 @@ class _GeotalkWorkBenchState extends State<GeotalkWorkBench> {
                         widget.context.site.getService('@.scene.current');
                     return scene?.name as String? ?? '';
                   },
+                ),
+              if (_partViewDelegate.currentIndex == 0 &&
+                  cafe is AiWatchCafeHost)
+                AiWatchCafePreviewSlot(
+                  host: cafe,
+                  isActiveTab: () =>
+                      mounted && _partViewDelegate.currentIndex == 0,
                 ),
             ])
           : pages,
