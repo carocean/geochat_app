@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:framework/core_lib/_page.dart';
@@ -5,6 +6,7 @@ import 'package:framework/core_lib/_page_context.dart';
 import 'package:framework/core_lib/_portal.dart';
 import 'package:framework/core_lib/_theme.dart';
 import 'package:framework/core_lib/_ultimate.dart';
+import 'package:geochat_app/portals/geotalk/pages/broadcast_application_preview.dart';
 import 'package:geochat_app/portals/geotalk/pages/contacts.dart';
 import 'package:geochat_app/portals/geotalk/pages/discoveries.dart';
 import 'package:geochat_app/portals/geotalk/pages/messages.dart';
@@ -12,12 +14,32 @@ import 'package:geochat_app/portals/geotalk/pages/mines.dart';
 import 'package:geochat_app/portals/geotalk/pages/mines/portal_market.dart';
 import 'package:geochat_app/portals/geotalk/workbench.dart';
 
+import 'pages/addressed_preview.dart';
+import 'pages/ai_knows_preview.dart';
 import 'pages/downtown_preview.dart';
 import 'pages/geogroup_preview.dart';
+import 'pages/fixed_place_preview.dart';
+import 'pages/official_news_preview.dart';
+import 'pages/topic_fixture.dart';
+import 'pages/x_share_preview.dart';
 import 'styles/grey-styles.dart';
 
 class GeotalkPortal {
-  GeotalkPortal({this.downtownPreview, this.geoGroupPreview});
+  GeotalkPortal({
+    this.downtownPreview, this.geoGroupPreview, this.aiKnowsPreview,
+    this.officialNewsPreview, this.topicFixture, this.addressedPreview,
+    this.fixedPlacePreview, this.broadcastApplicationConditions,
+    this.xSharePreview, this.addressedPreviewSource,
+  });
+
+  final AddressedPreview? addressedPreview;
+  final ValueListenable<AddressedPreview?>? addressedPreviewSource;
+  final FixedPlacePreview? fixedPlacePreview;
+  final ValueListenable<BroadcastApplicationConditions>? broadcastApplicationConditions;
+  final AiKnowsPreview? aiKnowsPreview;
+  final OfficialNewsPreview? officialNewsPreview;
+  final TopicFixture? topicFixture;
+  final XSharePreview? xSharePreview;
 
   final DowntownPreview? downtownPreview;
   final GeoGroupPreview? geoGroupPreview;
@@ -106,6 +128,8 @@ class GeotalkPortal {
           buildPage: (PageContext pageContext) => MessagesPage(
             context: pageContext,
             geoGroupPreview: geoGroupPreview,
+            addressedPreview: addressedPreview,
+            addressedPreviewSource: addressedPreviewSource,
           ),
         ),
         LogicPage(
@@ -123,6 +147,12 @@ class GeotalkPortal {
           buildPage: (PageContext pageContext) => DiscoveriesPage(
             context: pageContext,
             downtownPreview: downtownPreview,
+            aiKnowsPreview: aiKnowsPreview,
+            officialNewsPreview: officialNewsPreview,
+            topicFixture: topicFixture,
+            xSharePreview: xSharePreview,
+            fixedPlacePreview: fixedPlacePreview,
+            broadcastApplicationConditions: broadcastApplicationConditions,
           ),
         ),
         LogicPage(

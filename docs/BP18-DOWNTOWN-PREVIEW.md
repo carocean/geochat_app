@@ -124,3 +124,25 @@ and after that event. It also checks same-district approval, that pinned
 browsing survives an observation, and that restarting follow mode reads the
 latest observed district. These are synthetic viewport measurements, not
 device render timing, GPS, or a live backend test.
+
+## Keep scroll local to the displayed district (1.2.0)
+
+Switching districts, either from the district selector or by following the
+fixture's current region, starts at the first approved item. Appending an
+approval to the district already on screen preserves the reader's scroll
+position. The real Discoveries → Downtown widget test exercises both paths
+with two synthetic feeds. This is not a saved bookmark, location sensing, or
+a change to regional review.
+
+
+## Ordering in-flight fixture observations (1.2.0)
+
+A replay host starting an asynchronous district lookup can reserve its
+identity with `beginRegionObservation()` and return it to
+`observeRegion(id, request: token)`. Only the latest token from the same
+fixture can complete, at most once. An unknown district consumes that
+completion without changing the selected location. An ordinary valid direct
+observation supersedes any pending lookup, including when it confirms the
+same district. Manual browsing and already-open editions remain independent
+of observed location. This process-local rule does not implement real
+location acquisition or persistent history.

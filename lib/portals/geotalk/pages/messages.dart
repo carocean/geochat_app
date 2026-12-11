@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -9,6 +10,7 @@ import 'package:intl/intl.dart';
 
 import '../../../widgets/message_session.dart';
 import '../../../widgets/timer_util.dart';
+import 'addressed_preview.dart';
 import 'geogroup_preview.dart';
 
 class MessagesPage extends StatefulWidget {
@@ -16,8 +18,11 @@ class MessagesPage extends StatefulWidget {
 
   final GeoGroupPreview? geoGroupPreview;
 
-  const MessagesPage({Key? key, required this.context, this.geoGroupPreview})
-      : super(key: key);
+  final AddressedPreview? addressedPreview;
+  final ValueListenable<AddressedPreview?>? addressedPreviewSource;
+
+  const MessagesPage({Key? key, required this.context, this.geoGroupPreview,
+      this.addressedPreview, this.addressedPreviewSource}) : super(key: key);
 
   @override
   State<MessagesPage> createState() => _MessagesPageState();
@@ -35,10 +40,58 @@ class _MessagesPageState extends State<MessagesPage>
     // TODO: implement initState
     super.initState();
     _scrollController = ScrollController();
+    _addressed = _currentAddressed;
+    widget.addressedPreviewSource?.addListener(_updateAddressed);
+  }
+
+  AddressedPreview? _addressed;
+  AddressedPreviewOpening? _addressedOpening;
+
+  AddressedPreview? get _currentAddressed {
+    final source = widget.addressedPreviewSource;
+    return source == null ? widget.addressedPreview : source.value;
+  }
+
+  void _replaceAddressed(AddressedPreview? next) {
+    if (identical(_addressed, next)) return;
+    _addressed = next;
+    _addressedOpening?.retire();
+    _addressedOpening = null;
+  }
+
+  void _updateAddressed() {
+    final next = _currentAddressed;
+    if (!identical(_addressed, next)) setState(() => _replaceAddressed(next));
+  }
+
+  @override
+  void didUpdateWidget(covariant MessagesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.addressedPreviewSource, widget.addressedPreviewSource)) {
+      oldWidget.addressedPreviewSource?.removeListener(_updateAddressed);
+      widget.addressedPreviewSource?.addListener(_updateAddressed);
+      _addressedOpening?.retire();
+      _addressedOpening = null;
+    }
+    _replaceAddressed(_currentAddressed);
+  }
+
+  void _openAddressed(AddressedPreview preview) {
+    if (!mounted || !identical(_addressed, preview)) return;
+    _addressedOpening?.retire();
+    final opening = AddressedPreviewOpening();
+    _addressedOpening = opening;
+    Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => opening.guard(
+        AddressedPreviewPage(preview: preview, opening: opening),
+      ),
+    ));
   }
 
   @override
   void dispose() {
+    widget.addressedPreviewSource?.removeListener(_updateAddressed);
+    _addressedOpening?.retire();
     _scrollController?.dispose();
     super.dispose();
   }
@@ -197,6 +250,7 @@ class _MessagesPageState extends State<MessagesPage>
   }
 
   _rendBodyMessageSessionPanel() {
+    final preview = _addressed;
     return Container(
       margin: EdgeInsets.only(
         left: 10,
@@ -382,17 +436,38 @@ class _MessagesPageState extends State<MessagesPage>
               indent: 65,
             ),
           ),
-          _renderMessageSessionView(
-            MessageSession(
-              title: '@你我他',
-              faceSrc: 'lib/system/images/avatar2.jpg',
-              text: '刘相阳：当地时间21日，日本首相岸田文雄抵达乌克兰首都基辅，会见乌克兰总统泽连司机，并举行了',
-              isMute: false,
-              time: DateFormat('yyyy-MM-dd HH:mm:ss')
-                  .parse('2023-01-08 4:54:27')
-                  .toLocal(),
+          if (preview == null)
+            _renderMessageSessionView(
+              MessageSession(
+                title: '@你我他',
+                faceSrc: 'lib/system/images/avatar2.jpg',
+                text: '刘相阳：当地时间21日，日本首相岸田文雄抵达乌克兰首都基辅，会见乌克兰总统泽连司机，并举行了',
+                isMute: false,
+                time: DateFormat('yyyy-MM-dd HH:mm:ss')
+                    .parse('2023-01-08 4:54:27')
+                    .toLocal(),
+              ),
+            )
+          else
+            AnimatedBuilder(
+              animation: preview,
+              builder: (context, _) => ListTile(
+                key: const Key('addressed-preview-entry'),
+                title: const Text('@你我他'),
+                subtitle: const Text('离线消息样例'),
+                leading: const Icon(Icons.alternate_email),
+                trailing: preview.hasUnread
+                    ? const Icon(
+                        Icons.circle,
+                        key: Key('addressed-unread-indicator'),
+                        size: 10,
+                        color: Colors.red,
+                        semanticLabel: '有新消息',
+                      )
+                    : null,
+                onTap: () => _openAddressed(preview),
+              ),
             ),
-          ),
           SizedBox(
             child: Divider(
               height: 1,

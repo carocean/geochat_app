@@ -126,6 +126,107 @@ class _CountedTitleEdition extends DowntownEdition {
 }
 
 void main() {
+  testWidgets('in-flight district results never roll back the actual feed',
+      (t) async {
+    final p = fixture();
+    addTearDown(p.dispose);
+    for (final edition in [a1, b1]) {
+      expect(p.submit(edition), isTrue);
+      expect(
+          p.approve(edition.regionId, edition.postId, edition.revision,
+              'r${edition.regionId}'),
+          isTrue);
+    }
+    await _workbench(t, p);
+    await _tap(t, '街市');
+
+    final older = p.beginRegionObservation();
+    final latest = p.beginRegionObservation();
+    bool complete(String id, Object request) =>
+        p.observeRegion(id, request: request);
+    expect(complete('b', latest), isTrue);
+    await t.pumpAndSettle();
+    expect(find.text('乙投稿'), findsOneWidget);
+    final acceptedOlder = complete('a', older);
+    await t.pumpAndSettle();
+    expect(find.text('乙投稿'), findsOneWidget);
+    expect(find.text('甲已审'), findsNothing);
+    expect(acceptedOlder, isFalse);
+    expect(complete('a', latest), isFalse);
+
+    // A direct correction is newer, even when it confirms the same district.
+    final delayed = p.beginRegionObservation();
+    expect(p.observeRegion('b'), isTrue);
+    expect(complete('a', delayed), isFalse);
+    final unknown = p.beginRegionObservation();
+    expect(complete('unknown', unknown), isFalse);
+    expect(complete('a', unknown), isFalse);
+    await t.pumpAndSettle();
+    expect(find.text('乙投稿'), findsOneWidget);
+
+    // The accepted location still changes under a manual pin. Following
+    // again shows the independently accepted location, not the stale one.
+    await t.tap(find.byKey(const Key('downtown-region')));
+    await t.pumpAndSettle();
+    await _tap(t, '甲区');
+    final underPin = p.beginRegionObservation();
+    expect(complete('b', underPin), isTrue);
+    await t.pumpAndSettle();
+    expect(find.text('甲已审'), findsOneWidget);
+    await t.tap(find.byKey(const Key('downtown-follow-region')));
+    await t.pumpAndSettle();
+    expect(find.text('乙投稿'), findsOneWidget);
+  });
+
+  testWidgets('Downtown resets scroll on a district change, not approvals',
+      (t) async {
+    final p = fixture();
+    addTearDown(p.dispose);
+    void add(String region, int i) {
+      final post = '$region-post-$i';
+      expect(
+          p.submit(DowntownEdition(region, post, 1, '$region row $i', 'body')),
+          isTrue);
+      expect(p.approve(region, post, 1, 'r$region'), isTrue);
+    }
+
+    for (var i = 0; i < 100; i++) {
+      add('a', i);
+      add('b', i);
+    }
+    await _workbench(t, p);
+    await _tap(t, '街市');
+    double offset() => t
+        .state<ScrollableState>(
+          find.descendant(
+              of: find.byType(ListView), matching: find.byType(Scrollable)),
+        )
+        .position
+        .pixels;
+    await t.scrollUntilVisible(find.text('a row 60'), 400, maxScrolls: 20);
+    await t.pumpAndSettle();
+    final beforeApproval = offset();
+    expect(beforeApproval, greaterThan(1000));
+    add('a', 100);
+    await t.pumpAndSettle();
+    expect(offset(), beforeApproval);
+
+    expect(p.observeRegion('b'), isTrue);
+    await t.pumpAndSettle();
+    expect(offset(), 0);
+    expect(find.text('b row 0'), findsOneWidget);
+    expect(find.text('a row 60'), findsNothing);
+
+    await t.scrollUntilVisible(find.text('b row 60'), 400, maxScrolls: 20);
+    await t.pumpAndSettle();
+    expect(offset(), greaterThan(1000));
+    await t.tap(find.byKey(const Key('downtown-region')));
+    await t.pumpAndSettle();
+    await _tap(t, '甲区');
+    expect(offset(), 0);
+    expect(find.text('a row 0'), findsOneWidget);
+  });
+
   testWidgets('Discoveries keeps Downtown preview off by default', (t) async {
     await _workbench(t, null);
     await _tap(t, '街市');

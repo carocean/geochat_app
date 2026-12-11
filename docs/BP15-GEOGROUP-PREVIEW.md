@@ -28,6 +28,10 @@ separately for one synthetic group and account in GeoTalk's Chats workbench.
   without new host traffic. This is an offline preview limit, not a verified
   production GPS policy. No lease is issued without reliable current location
   evidence and membership.
+- **Resuming (1.2.0):** the first foreground render rechecks the existing
+  absolute survey deadline without waiting for a delayed Dart timer or
+  asking the host for new location evidence. A still-fresh survey stays
+  visible; expiry changes only the nearby section, not addressed messages.
 - **Membership:** loss hides both sections and invalidates both location
   evidence and pending surveys. Recovering membership can restore already
   addressed ordinary delivery, but nearby activity requires fresh location
@@ -54,3 +58,7 @@ changes against group/address isolation and verify that no composer appears.
 The fake monotonic clock checks the exact deadline, delayed results, repeat
 callbacks and rebinding attempts. Ordinary addressed delivery remains visible
 while nearby evidence is unavailable, ages out, or is withdrawn.
+
+A foreground regression advances elapsed time independently of Dart timers to
+verify this at the exact boundary through the actual Chats route. It does not
+measure a device clock or OS suspend behavior.

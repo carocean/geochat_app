@@ -43,6 +43,7 @@ class DowntownPreview extends ChangeNotifier {
   final List<DowntownRegion> regions;
   String _observedRegionId;
   String get observedRegionId => _observedRegionId;
+  Object? _pendingRegionObservation;
   final _editions = <String, Map<String, Map<int, DowntownEdition>>>{};
   final _approvedByRegion = <String, _ApprovedEditions>{};
 
@@ -59,10 +60,24 @@ class DowntownPreview extends ChangeNotifier {
     }
   }
 
-  /// Updates the preview's fixture-supplied current administrative region.
+  /// Reserves the single latest process-local observation before a lookup.
+  Object beginRegionObservation() {
+    final request = Object();
+    _pendingRegionObservation = request;
+    return request;
+  }
+
+  /// Applies an immediate correction, or completes the exact latest lookup.
   /// Never alters approvals or the viewer's route-local browsing selection.
-  bool observeRegion(String id) {
+  bool observeRegion(String id, {Object? request}) {
+    if (request != null) {
+      if (!identical(request, _pendingRegionObservation)) return false;
+      // An unknown district ends this lookup too. A replay cannot relabel it.
+      _pendingRegionObservation = null;
+    }
     if (!_editions.containsKey(id)) return false;
+    // A valid direct observation supersedes lookups even when the ID is unchanged.
+    _pendingRegionObservation = null;
     if (_observedRegionId != id) {
       _observedRegionId = id;
       notifyListeners();
@@ -199,6 +214,7 @@ class _DowntownFeedPageState extends State<DowntownFeedPage> {
             child: feed.isEmpty
                 ? const Center(child: Text('本区暂无已审动态'))
                 : ListView.builder(
+                    key: ValueKey(regionId),
                     itemCount: feed.length,
                     itemBuilder: (context, index) {
                       final edition = feed[index];
